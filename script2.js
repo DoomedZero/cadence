@@ -49,7 +49,6 @@ function playSample(trackIndex) {
 
 }
 
-
 bpmInput.addEventListener("change", (e) => {
 
     let val = Number(e.target.value);
