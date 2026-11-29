@@ -13,5 +13,4 @@
 6. Volume 
 7. Mute tracks
 8. Solo tracks
-9. UI: seperate track colors
 10. Start from specific step

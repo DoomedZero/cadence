@@ -74,12 +74,12 @@ button:hover {
     border-radius: 4px;
 }
 
-.active{
+.active {
     background-color: dodgerblue;
 }
 
 .active:hover {
-    background-color: rgb(65, 158, 250);
+    background-color: rgb(89, 171, 252);
 }
 
 .step.playing {
