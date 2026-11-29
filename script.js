@@ -65,13 +65,17 @@ const audio = new AudioContext();
 const trackGains = [];
 const trackPanners = [];
 
+const masterGain = audio.createGain();
+masterGain.gain.value = 0.8;
+masterGain.connect(audio.destination);
+
 tracks.forEach(() => {
 
     const gain = audio.createGain();
     const panner = audio.createStereoPanner();
 
     gain.connect(panner);
-    panner.connect(audio.destination);
+    panner.connect(masterGain);
 
     trackGains.push(gain);
     trackPanners.push(panner);
@@ -325,4 +329,19 @@ clearButton.addEventListener('click', () => {
     });
 
 
+})
+
+const masterVolume = document.getElementById('master-volume');
+const masterVolumeValue = document.getElementById('master-volume-value');
+
+masterVolume.addEventListener('input', () => {
+
+    console.log("test")
+
+    const volume = Number(masterVolume.value);
+
+    masterGain.gain.value = volume;
+
+    masterVolumeValue.textContent = 
+    `${Math.round(volume * 100 )}%`
 })

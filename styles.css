@@ -13,45 +13,6 @@ button {
     border: none;
 }
 
-.controls {
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    gap: 20px;
-}
-
-.control {
-    background-color: black;
-    color: white;
-    font-family: inherit;
-    font-size: 16px;
-    padding: 8px;
-    border-radius: 8px;
-    min-width: 75px;
-    text-align: center;
-    cursor: pointer;
-    user-select: none;
-}
-
-#bpm {
-    cursor: default;
-}
-
-.control-hover:hover {
-    background-color: #313638;
-}
-
-input {
-    font: inherit;
-    width: 60px;
-    padding: 2px;
-    border: none;
-    border-radius: 8px;
-    text-align: center;
-    margin-left: 2px;
-    cursor: pointer;
-}
-
 .sequencer {
     display: flex;
     flex-direction: column;
@@ -171,4 +132,52 @@ input {
 
 .step.playing {
     filter: brightness(0.9);
+}
+
+
+.controls {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 20px;
+}
+
+.control {
+    background-color: black;
+    color: white;
+    font-family: inherit;
+    font-size: 16px;
+    padding: 8px;
+    border-radius: 8px;
+    min-width: 75px;
+    text-align: center;
+    cursor: pointer;
+    user-select: none;
+}
+
+#bpm {
+    cursor: default;
+}
+
+.control-hover:hover {
+    background-color: #313638;
+}
+
+input {
+    font: inherit;
+    width: 60px;
+    padding: 2px;
+    border: none;
+    border-radius: 8px;
+    text-align: center;
+    margin-left: 2px;
+    cursor: pointer;
+}
+
+#mstr {
+    width: 200px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 12px;
 }

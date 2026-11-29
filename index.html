@@ -29,7 +29,9 @@
     <div class="controls">
 
         <button class="control control-hover" id="play">Play</button>
+
         <button class="control control-hover" id="reset">Reset</button>
+
         <div class="control" id="bpm">
             BPM
             <input 
@@ -38,7 +40,27 @@
                 max="250"
                 id="bpm-input">
         </div>
+
         <button class="control control-hover" id="clear">Clear</button>
+
+        <div class="control" id="mstr">
+
+            <label for="master-volume">
+                Master
+            </label>
+
+            <input 
+            type="range" 
+            id="master-volume"
+            min="0"
+            max="1"
+            step="0.01"
+            value="0.8"
+            >
+
+            <span id="master-volume-value">80%</span>
+
+        </div>
 
     </div>
 
