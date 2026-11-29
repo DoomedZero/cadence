@@ -34,16 +34,16 @@ button {
     align-items: center;
     gap: 10px;
 
-    padding: 8px 10px;
+    padding: 10px 16px;
     background: #f4f5f7;
     border-radius: 8px;
     user-select: none;
 }
 
 .track-name {
-    font-size: 13px;
-    font-weight: 600;
-    color: #30343b;
+    font-size: 14px;
+    font-weight: 500;
+    color: black;
 }
 
 .track-controls {
@@ -147,7 +147,7 @@ button {
     background-color: black;
     color: white;
     font-family: inherit;
-    font-size: 14px;
+    font-size: 16px;
     padding: 9px 12px;
     border-radius: 8px;
     min-width: 75px;

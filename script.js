@@ -31,7 +31,7 @@ const tracks = [
         solo: false
     },
         {
-        name: "Closed Hat",
+        name: "Close Hat",
         src: "./samples/hihat.wav",
         type: "sample",
         muted: false,
