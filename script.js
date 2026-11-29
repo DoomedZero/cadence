@@ -146,9 +146,29 @@ tracks.forEach((track, trackIndex) => {
     muteButton.classList.add('track-control');
 
     muteButton.addEventListener('click', () => {
-        track.muted = !track.muted
+
+        track.muted = !track.muted;
         muteButton.classList.toggle('muted', track.muted);
+
     })
+
+    const soloButton = document.createElement('button');
+    soloButton.textContent = 'S';
+    soloButton.classList.add('track-control');
+
+    soloButton.addEventListener('click', () => {
+
+        track.solo = !track.solo;
+        soloButton.classList.toggle('solo', track.solo);
+
+    })
+
+    const voulmeControl = document.createElement('label');
+    voulmeControl.classList.add('slider-control');
+
+    const volumeLabel = document.createElement('span');
+    volumeLabel.textContent = 'VOL';
+    volumeLabel.classList.add('slider-label');
 
     const volumeSlider = document.createElement('input');
 
@@ -164,6 +184,16 @@ tracks.forEach((track, trackIndex) => {
         trackGains[trackIndex].gain.value = Number(volumeSlider.value);
     })
 
+    voulmeControl.append(volumeLabel, volumeSlider);
+
+    const panControl = document.createElement('label');
+    panControl.classList.add('slider-control');
+
+
+    const panLabel = document.createElement('span')
+    panLabel.textContent = 'PAN';
+    panLabel.classList.add('slider-label');
+
     const panSlider = document.createElement('input');
 
     panSlider.type = 'range';
@@ -178,7 +208,9 @@ tracks.forEach((track, trackIndex) => {
         trackPanners[trackIndex].pan.value = Number(panSlider.value)
     })
 
-    trackControls.append(muteButton, volumeSlider, panSlider);
+    panControl.append(panLabel, panSlider);
+
+    trackControls.append(muteButton, soloButton, voulmeControl, panControl);
     trackInfo.append(trackName, trackControls);
 
     trackRow.appendChild(trackInfo);
@@ -197,7 +229,9 @@ tracks.forEach((track, trackIndex) => {
 
             button.classList.toggle('active');
 
-            if (!isPlaying && !track.muted) playSample(trackIndex);
+            const hasSolo = tracks.some(track => track.solo);
+
+            if (!isPlaying && !track.muted && ( !hasSolo || track.solo )) playSample(trackIndex);
 
         })
 
@@ -212,6 +246,8 @@ tracks.forEach((track, trackIndex) => {
 
 function playMusic() {
 
+    const hasSolo = tracks.some(track => track.solo);
+
     document.querySelectorAll('.step.playing').forEach(btn => {
         btn.classList.remove('playing');
     });
@@ -221,11 +257,16 @@ function playMusic() {
     });
 
     for (let trackIndex = 0; trackIndex < tracks.length; trackIndex++) {
+
+        const track = tracks[trackIndex];
+
         if (sequencerState[trackIndex][currentStep]
             && !tracks[trackIndex].muted
+            && (!hasSolo || track.solo)
         ) {
             playSample(trackIndex);
         }
+
     }
 
     currentStep = (currentStep + 1) % steps;
