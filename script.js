@@ -6,43 +6,50 @@ const tracks = [
         name: "Kick",
         src: "./samples/kick.wav",
         type: "sample",
-        muted: false
+        muted: false,
+        solo: false
     },
     {
         name: "Snare",
         src: "./samples/snare.wav",
         type: "sample",
-        muted: false
+        muted: false,
+        solo: false
     },
     {
         name: "Bass",
         src: "./samples/bass.mp3",
         type: "sample",
-        muted: false
+        muted: false,
+        solo: false
     },
     {
         name: "Clap",
         src: "./samples/clap.mp3",
         type: "sample",
-        muted: false
+        muted: false,
+        solo: false
     },
         {
         name: "Closed Hat",
         src: "./samples/hihat.wav",
         type: "sample",
-        muted: false
+        muted: false,
+        solo: false
     },
     {
         name: "Open Hat",
         src: "./samples/open-hit-hat.mp3",
         type: "sample",
-        muted: false
+        muted: false,
+        solo: false
     },
     {
         name: "Synth",
         src: "./samples/synth.mp3",
         type: "sample",
-        muted: false
+        muted: false,
+        solo: false
     }
     
 ];
@@ -55,14 +62,21 @@ let sequencerState = tracks.map(() => Array(steps).fill(false));
 
 const audio = new AudioContext();
 
-const trackGains = tracks.map(() => {
+const trackGains = [];
+const trackPanners = [];
+
+tracks.forEach(() => {
+
     const gain = audio.createGain();
+    const panner = audio.createStereoPanner();
 
-    gain.gain.value = 1;
-    gain.connect(audio.destination);
+    gain.connect(panner);
+    panner.connect(audio.destination);
 
-    return gain;
-});
+    trackGains.push(gain);
+    trackPanners.push(panner);
+
+})
 
 const loadedSounds = [];
 
@@ -146,11 +160,25 @@ tracks.forEach((track, trackIndex) => {
 
     volumeSlider.classList.add('track-volume');
 
-    volumeSlider.addEventListener('click', () => {
+    volumeSlider.addEventListener('input', () => {
         trackGains[trackIndex].gain.value = Number(volumeSlider.value);
     })
 
-    trackControls.append(muteButton, volumeSlider);
+    const panSlider = document.createElement('input');
+
+    panSlider.type = 'range';
+    panSlider.min = -1;
+    panSlider.max = 1;
+    panSlider.step = 0.1;
+    panSlider.value = 0;
+
+    panSlider.classList.add('track-pan');
+
+    panSlider.addEventListener('input', () => {
+        trackPanners[trackIndex].pan.value = Number(panSlider.value)
+    })
+
+    trackControls.append(muteButton, volumeSlider, panSlider);
     trackInfo.append(trackName, trackControls);
 
     trackRow.appendChild(trackInfo);
@@ -169,7 +197,7 @@ tracks.forEach((track, trackIndex) => {
 
             button.classList.toggle('active');
 
-            if (!isPlaying) playSample(trackIndex);
+            if (!isPlaying && !track.muted) playSample(trackIndex);
 
         })
 
