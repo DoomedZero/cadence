@@ -53,7 +53,17 @@ let sequencerState = tracks.map(() => Array(steps).fill(false));
 
 // CADENCE AUDIO ENGINE 
 
-const audio = new AudioContext(); // Web Audio API audio context to generate, route, and process sound in the browser
+const audio = new AudioContext();
+
+const trackGains = tracks.map(() => {
+    const gain = audio.createGain();
+
+    gain.gain.value = 1;
+    gain.connect(audio.destination);
+
+    return gain;
+});
+
 const loadedSounds = [];
 
 const soundFiles = tracks.map(track => track.src);
@@ -71,7 +81,8 @@ function playSample(trackIndex) {
 
     const player = audio.createBufferSource();
     player.buffer = loadedSounds[trackIndex];
-    player.connect(audio.destination);
+
+    player.connect(trackGains[trackIndex]);
     player.start(0);
 
 }
@@ -125,7 +136,21 @@ tracks.forEach((track, trackIndex) => {
         muteButton.classList.toggle('muted', track.muted);
     })
 
-    trackControls.appendChild(muteButton);
+    const volumeSlider = document.createElement('input');
+
+    volumeSlider.type = 'range';
+    volumeSlider.min = 0;
+    volumeSlider.max = 1;
+    volumeSlider.step = 0.01;
+    volumeSlider.value = 1;
+
+    volumeSlider.classList.add('track-volume');
+
+    volumeSlider.addEventListener('click', () => {
+        trackGains[trackIndex].gain.value = Number(volumeSlider.value);
+    })
+
+    trackControls.append(muteButton, volumeSlider);
     trackInfo.append(trackName, trackControls);
 
     trackRow.appendChild(trackInfo);
