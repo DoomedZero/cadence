@@ -9,6 +9,10 @@ body {
     padding: 16px;
 }
 
+button {
+    border: none;
+}
+
 .controls {
     display: flex;
     justify-content: center;
@@ -49,29 +53,55 @@ input {
 }
 
 .sequencer {
-    display: grid;
-    grid-template-columns: 75px repeat(16, 1fr);
-    gap: 5px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
     max-width: 1200px;
-    margin: 50px auto; 
+    margin: 50px auto;
+}
+
+.track-row {
+    display: grid;
+    grid-template-columns: 150px repeat(16, minmax(0, 1fr));
+    gap: 5px;
+}
+
+.track-info {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 4px;
 }
 
 .track-name {
-    display: grid;
-    place-items: center;
+    font-size: 14px;
 }
 
-button {
-    border: none;
+.track-controls {
+    display: flex;
+    gap: 4px;
+    margin-right: 12px;
 }
 
-button:hover {
-    background-color: lightgray;
+.track-control {
+    padding: 4px 7px;
+    border-radius: 4px;
+    cursor: pointer;
+    font: inherit;
+}
+
+.track-control.muted {
+    background-color: tomato;
+    color: white;
 }
 
 .step {
     aspect-ratio: 1;
     border-radius: 4px;
+}
+
+.step:hover {
+    background-color: lightgray;
 }
 
 .active {

@@ -1,6 +1,52 @@
 const sequencer = document.getElementById('sequencer');
 
-const tracks = ["Kick", "Snare", "Hi hat", "Open Hit Hat", "Clap", "Bass", "c#6", "Synth"];
+const tracks = [
+
+    {
+        name: "Kick",
+        src: "./samples/kick.wav",
+        type: "sample",
+        muted: false
+    },
+    {
+        name: "Snare",
+        src: "./samples/snare.wav",
+        type: "sample",
+        muted: false
+    },
+    {
+        name: "Bass",
+        src: "./samples/bass.mp3",
+        type: "sample",
+        muted: false
+    },
+    {
+        name: "Clap",
+        src: "./samples/clap.mp3",
+        type: "sample",
+        muted: false
+    },
+        {
+        name: "Closed Hat",
+        src: "./samples/hihat.wav",
+        type: "sample",
+        muted: false
+    },
+    {
+        name: "Open Hat",
+        src: "./samples/open-hit-hat.mp3",
+        type: "sample",
+        muted: false
+    },
+    {
+        name: "Synth",
+        src: "./samples/synth.mp3",
+        type: "sample",
+        muted: false
+    }
+    
+];
+
 const steps = 16;
 
 let sequencerState = tracks.map(() => Array(steps).fill(false));
@@ -10,30 +56,11 @@ let sequencerState = tracks.map(() => Array(steps).fill(false));
 const audio = new AudioContext(); // Web Audio API audio context to generate, route, and process sound in the browser
 const loadedSounds = [];
 
-const soundFiles = [
-    './samples/kick.wav',
-    './samples/snare.wav',
-    './samples/hihat.wav',
-    './samples/open-hit-hat.mp3',
-    './samples/clap.mp3',
-    './samples/bass.mp3',
-    './samples/cs6.mp3',
-    './samples/synth.mp3'
-]
+const soundFiles = tracks.map(track => track.src);
 
-const bpmInput = document.getElementById('bpm-input');
+tracks.forEach(async (track, trackIndex) => {
 
-bpmInput.value = 120;
-
-let bpm = Number(bpmInput.value) || 120;
-
-let isPlaying = false;
-let currentStep = 0;
-let timerID = null;
-
-soundFiles.forEach(async (filePath, trackIndex) => {
-
-    const response = await fetch(filePath);
+    const response = await fetch(track.src);
     const data = await response.arrayBuffer();
 
     loadedSounds[trackIndex] = await audio.decodeAudioData(data);
@@ -48,6 +75,16 @@ function playSample(trackIndex) {
     player.start(0);
 
 }
+
+const bpmInput = document.getElementById('bpm-input');
+
+bpmInput.value = 120;
+
+let bpm = Number(bpmInput.value) || 120;
+
+let isPlaying = false;
+let currentStep = 0;
+let timerID = null;
 
 bpmInput.addEventListener("change", (e) => {
 
@@ -66,15 +103,36 @@ bpmInput.addEventListener("change", (e) => {
 
 tracks.forEach((track, trackIndex) => {
 
+    const trackRow = document.createElement('div');
+    trackRow.classList.add('track-row');
+
+    const trackInfo = document.createElement('div');
+    trackInfo.classList.add('track-info');
+
     const trackName = document.createElement('div');
-    trackName.textContent = track
     trackName.classList.add('track-name');
-    sequencer.appendChild(trackName);
+    trackName.textContent = track.name;
+
+    const trackControls = document.createElement('div');
+    trackControls.classList.add('track-controls');
+
+    const muteButton = document.createElement('button');
+    muteButton.textContent = 'M';
+    muteButton.classList.add('track-control');
+
+    muteButton.addEventListener('click', () => {
+        track.muted = !track.muted
+        muteButton.classList.toggle('muted', track.muted);
+    })
+
+    trackControls.appendChild(muteButton);
+    trackInfo.append(trackName, trackControls);
+
+    trackRow.appendChild(trackInfo);
 
     for (let i = 0; i < steps; i++) {
 
         const button = document.createElement('button');
-
         button.classList.add('step');
 
         button.dataset.track = trackIndex;
@@ -82,20 +140,21 @@ tracks.forEach((track, trackIndex) => {
 
         button.addEventListener('click', (event) => {
 
-            if (!isPlaying) playSample(trackIndex);
-
             sequencerState[trackIndex][i] = !sequencerState[trackIndex][i];
 
             button.classList.toggle('active');
 
+            if (!isPlaying) playSample(trackIndex);
+
         })
 
-        sequencer.appendChild(button);
+        trackRow.appendChild(button);
 
     }
 
-})
+    sequencer.appendChild(trackRow);
 
+})
 // Play Logic
 
 function playMusic() {
@@ -109,7 +168,9 @@ function playMusic() {
     });
 
     for (let trackIndex = 0; trackIndex < tracks.length; trackIndex++) {
-        if (sequencerState[trackIndex][currentStep]) {
+        if (sequencerState[trackIndex][currentStep]
+            && !tracks[trackIndex].muted
+        ) {
             playSample(trackIndex);
         }
     }
