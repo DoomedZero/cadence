@@ -6,9 +6,10 @@
 3. BPM
 4. Clear
 5. Mute , Solo , Volume , Pan
+6. Master Volume
 
 ## Features Planned
-10. Start from specific step
+
 
 ## Modes-
 1. Drum sequencer for drum beats
