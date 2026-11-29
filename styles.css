@@ -76,6 +76,7 @@ input {
     padding: 8px 10px;
     background: #f4f5f7;
     border-radius: 8px;
+    user-select: none;
 }
 
 .track-name {
