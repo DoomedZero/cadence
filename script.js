@@ -1,154 +1,234 @@
-const sequencer = document.querySelector(".sequencer");
-const playButton = document.querySelector("#play");
+const sequencer = document.getElementById('sequencer');
 
-const tracks = ["Kick", "Snare", "Hi-hat"];
+const tracks = [
+
+    {
+        name: "Kick",
+        src: "./samples/kick.wav",
+        type: "sample",
+        muted: false
+    },
+    {
+        name: "Snare",
+        src: "./samples/snare.wav",
+        type: "sample",
+        muted: false
+    },
+    {
+        name: "Bass",
+        src: "./samples/bass.mp3",
+        type: "sample",
+        muted: false
+    },
+    {
+        name: "Clap",
+        src: "./samples/clap.mp3",
+        type: "sample",
+        muted: false
+    },
+        {
+        name: "Closed Hat",
+        src: "./samples/hihat.wav",
+        type: "sample",
+        muted: false
+    },
+    {
+        name: "Open Hat",
+        src: "./samples/open-hit-hat.mp3",
+        type: "sample",
+        muted: false
+    },
+    {
+        name: "Synth",
+        src: "./samples/synth.mp3",
+        type: "sample",
+        muted: false
+    }
+    
+];
+
 const steps = 16;
 
-const sequencerState = tracks.map(() =>
-    Array(steps).fill(false)
-);
+let sequencerState = tracks.map(() => Array(steps).fill(false));
 
-let currentStep = 0;
+// CADENCE AUDIO ENGINE 
+
+const audio = new AudioContext(); // Web Audio API audio context to generate, route, and process sound in the browser
+const loadedSounds = [];
+
+const soundFiles = tracks.map(track => track.src);
+
+tracks.forEach(async (track, trackIndex) => {
+
+    const response = await fetch(track.src);
+    const data = await response.arrayBuffer();
+
+    loadedSounds[trackIndex] = await audio.decodeAudioData(data);
+
+})
+
+function playSample(trackIndex) {
+
+    const player = audio.createBufferSource();
+    player.buffer = loadedSounds[trackIndex];
+    player.connect(audio.destination);
+    player.start(0);
+
+}
+
+const bpmInput = document.getElementById('bpm-input');
+
+bpmInput.value = 120;
+
+let bpm = Number(bpmInput.value) || 120;
+
 let isPlaying = false;
-let playbackInterval = null;
+let currentStep = 0;
+let timerID = null;
 
-// Audio engine
-const audioContext = new AudioContext();
-const samples = {};
+bpmInput.addEventListener("change", (e) => {
 
-async function loadSample(name, url) {
-    const response = await fetch(url);
+    let val = Number(e.target.value);
 
-    if (!response.ok) {
-        throw new Error(`Could not load ${url}`);
-    }
+    if (val < 40) val = 40;
 
-    const arrayBuffer = await response.arrayBuffer();
+    if (val > 250) val = 250;
 
-    samples[name] =
-        await audioContext.decodeAudioData(arrayBuffer);
-}
+    bpmInput.value = val;
+    bpm = val;
 
-const samplesReady = Promise.all([
-    loadSample("kick", "./assets/kick.wav"),
-    loadSample("snare", "./assets/snare.wav"),
-    loadSample("hi-hat", "./assets/hihat.wav")
-]);
+})
 
-function playSample(name) {
-    if (!samples[name]) return;
-
-    const source = audioContext.createBufferSource();
-
-    source.buffer = samples[name];
-    source.connect(audioContext.destination);
-
-    source.start();
-}
+// UI
 
 tracks.forEach((track, trackIndex) => {
 
-    const trackName = document.createElement("div");
+    const trackRow = document.createElement('div');
+    trackRow.classList.add('track-row');
 
-    trackName.textContent = track;
-    trackName.classList.add("track-name");
+    const trackInfo = document.createElement('div');
+    trackInfo.classList.add('track-info');
 
-    sequencer.appendChild(trackName);
+    const trackName = document.createElement('div');
+    trackName.classList.add('track-name');
+    trackName.textContent = track.name;
+
+    const trackControls = document.createElement('div');
+    trackControls.classList.add('track-controls');
+
+    const muteButton = document.createElement('button');
+    muteButton.textContent = 'M';
+    muteButton.classList.add('track-control');
+
+    muteButton.addEventListener('click', () => {
+        track.muted = !track.muted
+        muteButton.classList.toggle('muted', track.muted);
+    })
+
+    trackControls.appendChild(muteButton);
+    trackInfo.append(trackName, trackControls);
+
+    trackRow.appendChild(trackInfo);
 
     for (let i = 0; i < steps; i++) {
 
-        const button = document.createElement("button");
-
-        button.classList.add("step");
+        const button = document.createElement('button');
+        button.classList.add('step');
 
         button.dataset.track = trackIndex;
         button.dataset.step = i;
 
-        button.addEventListener("click", () => {
+        button.addEventListener('click', (event) => {
 
             sequencerState[trackIndex][i] = !sequencerState[trackIndex][i];
 
-            button.classList.toggle("active");
+            button.classList.toggle('active');
 
-        });
+            if (!isPlaying) playSample(trackIndex);
 
-        sequencer.appendChild(button);
+        })
+
+        trackRow.appendChild(button);
+
+    }
+
+    sequencer.appendChild(trackRow);
+
+})
+// Play Logic
+
+function playMusic() {
+
+    document.querySelectorAll('.step.playing').forEach(btn => {
+        btn.classList.remove('playing');
+    });
+
+    document.querySelectorAll(`.step[data-step="${currentStep}"]`).forEach(btn => {
+        btn.classList.add('playing');
+    });
+
+    for (let trackIndex = 0; trackIndex < tracks.length; trackIndex++) {
+        if (sequencerState[trackIndex][currentStep]
+            && !tracks[trackIndex].muted
+        ) {
+            playSample(trackIndex);
+        }
+    }
+
+    currentStep = (currentStep + 1) % steps;
+
+    const stepTime = (60 / bpm / 4) * 1000;
+
+    timerID = setTimeout(playMusic, stepTime);
+
+}
+
+const playButton = document.getElementById('play');
+
+playButton.addEventListener('click', () => {
+
+    if (audio.state === 'suspended') audio.resume();
+
+    isPlaying = !isPlaying
+
+    if (isPlaying) {
+        playButton.textContent = 'Pause';
+        playMusic();
+    }
+    else {
+        clearTimeout(timerID);
+        playButton.textContent = 'Play';
+    }
+})
+
+const resetButton = document.getElementById('reset');
+
+resetButton.addEventListener('click', () => {
+    if (audio.state === 'suspended') audio.resume();
+
+    clearTimeout(timerID);
+    currentStep = 0;
+
+    document.querySelectorAll('.step.playing').forEach(btn => {
+        btn.classList.remove('playing');
+    });
+
+    if (isPlaying) {
+        isPlaying = !isPlaying
+        playButton.textContent = 'Play';
     }
 
 });
 
-function updatePlayhead() {
+const clearButton = document.getElementById('clear');
 
-    const buttons = document.querySelectorAll(".step");
+clearButton.addEventListener('click', () => {
 
-    buttons.forEach(button => {
+    sequencerState = tracks.map(() => Array(steps).fill(false));
 
-        const step = Number(button.dataset.step);
-
-        button.classList.toggle(
-            "playing",
-            step === currentStep
-        );
-
+    document.querySelectorAll('.active').forEach(element => {
+        element.classList.remove('active');
     });
 
-}
 
-async function playSequencer() {
-
-    if (isPlaying) {
-
-        clearInterval(playbackInterval);
-        playbackInterval = null;
-
-        isPlaying = false;
-        playButton.textContent = "Play";
-
-        return;
-    }
-
-    isPlaying = true;
-    playButton.textContent = "Pause";
-
-    try {
-
-        await samplesReady;
-        await audioContext.resume();
-
-        // Check whether playback was paused
-        // while samples were loading.
-        if (!isPlaying) return;
-
-        playbackInterval = setInterval(() => {
-
-            // Update visual playback position
-            updatePlayhead();
-
-            // Play active samples
-            tracks.forEach((track, trackIndex) => {
-
-                if (sequencerState[trackIndex][currentStep]) {
-                    playSample(track.toLowerCase());
-                }
-
-            });
-
-            // Move to next step
-            currentStep = (currentStep + 1) % steps;
-
-        }, 125);
-
-    } catch (error) {
-
-        console.error("Audio error:", error);
-
-        clearInterval(playbackInterval);
-        playbackInterval = null;
-
-        isPlaying = false;
-        playButton.textContent = "Play";
-    }
-
-}
-
-playButton.addEventListener("click", playSequencer);
+})
