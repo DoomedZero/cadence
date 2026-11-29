@@ -3,7 +3,7 @@ const sequencer = document.getElementById('sequencer');
 const tracks = ["Kick", "Snare", "Hi hat", "Open Hit Hat", "Clap", "Bass", "c#6", "Synth"];
 const steps = 16;
 
-const sequencerState = tracks.map(() => Array(steps).fill(false));
+let sequencerState = tracks.map(() => Array(steps).fill(false));
 
 // CADENCE AUDIO ENGINE 
 
@@ -159,3 +159,16 @@ resetButton.addEventListener('click', () => {
     }
 
 });
+
+const clearButton = document.getElementById('clear');
+
+clearButton.addEventListener('click', () => {
+
+    sequencerState = tracks.map(() => Array(steps).fill(false));
+
+    document.querySelectorAll('.active').forEach(element => {
+        element.classList.remove('active');
+    });
+
+
+})
